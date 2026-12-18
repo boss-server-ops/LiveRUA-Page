@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#faf9f6" />
+  <title>LiveRUA: Towards Real-Time, Physically Interactive Robot-Use Agents</title>
+  <meta name="description" content="LiveRUA: An asynchronous three-loop framework equipping any unmodified turn-based Robot-Use Agent (RUA) with continuous perception, full-duplex interaction, and sub-200 ms first-token soft-settle preemption." />
+
+  <!-- Editorial Typography: Newsreader + Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="page-shell" id="top">
+
+    <!-- Left Sticky Minimal Index Rail -->
+    <aside class="side-rail" aria-label="Page navigation">
+      <a class="rail-brand" href="#top">Live<span class="accent">RUA</span></a>
+      <nav class="rail-nav">
+        <a href="#overview" class="active">Introduction</a>
+        <a href="#method">Method</a>
+        <a href="#results">Evaluation</a>
+        <a href="#demos">Demonstrations</a>
+        <a href="#citation">Citation</a>
+      </nav>
+      <div class="rail-ext">
+        <a href="https://github.com/boss-server-ops/LiveRUA" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </aside>
+
+    <main id="main">
+      <!-- Mobile Minimal Top Strip -->
+      <div class="mobile-bar">
+        <a class="rail-brand" href="#top">Live<span class="accent">RUA</span></a>
+        <nav class="mobile-nav-links" aria-label="Mobile quick links">
+          <a href="#overview">Intro</a>
+          <a href="#method">Method</a>
+          <a href="#results">Results</a>
+          <a href="#demos">Demos</a>
+          <a href="#citation">Cite</a>
+        </nav>
+      </div>
+
+      <!-- ==================================================================
+           Frameless Editorial Hero
+           ================================================================== -->
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-tag">Real-Time Robot-Use Agents</div>
+
+        <h1 id="page-title">
+          <span class="accent">LiveRUA</span>: Towards Real-Time, Physically Interactive Robot-Use Agents
+        </h1>
+
+        <p class="hero-subtitle">
+          Continuous Perception, Full-Duplex Interaction, and Interruptible Execution
+        </p>
+
+        <!-- Authors with Institutional Superscripts -->
+        <div class="hero-authors" aria-label="Authors">
+          <span>Yixiang Zhu<sup>1,2,*</sup></span>
+          <span>Chenxi Xu<sup>1,*</sup></span>
+          <span>Jiangtao Xu<sup>2</sup></span>
+          <span>Yusong Hu<sup>2,†</sup></span>
+          <span>Xinyu Chen<sup>1</sup></span>
+        </div>
+
+        <p class="affiliations">
+          <sup>1</sup>The Hong Kong University of Science and Technology (Guangzhou)
+          <span class="sep">·</span>
+          <sup>2</sup>OneRobotics
+          <span class="sep">·</span>
+          <sup>*</sup>Equal Contribution
+          <span class="sep">·</span>
+          <sup>†</sup>Project Lead
+        </p>
+
+        <!-- Quiet Inline Action Links + Institutional Logos -->
+        <div class="hero-meta-row">
+          <div class="hero-actions" aria-label="Project resources">
+            <a class="action-link primary" href="https://github.com/boss-server-ops/LiveRUA" target="_blank" rel="noopener noreferrer">
+              GitHub ↗
+            </a>
+            <a class="action-link" href="https://huggingface.co/heart666888/LiveRUA-JoyAI-VL-8B-LoRA" target="_blank" rel="noopener noreferrer">
+              Checkpoints (HF) ↗
+            </a>
+            <span class="action-link disabled" aria-disabled="true">Paper · Soon</span>
+            <a class="action-link" href="#citation">BibTeX</a>
+          </div>
+
+          <div class="hero-logos" aria-label="Affiliated Institutions">
+            <a href="https://www.hkust-gz.edu.cn/" target="_blank" rel="noopener noreferrer" title="The Hong Kong University of Science and Technology (Guangzhou)">
+              <img class="logo-hkust" src="assets/logos/hkust_gz.png" alt="The Hong Kong University of Science and Technology (Guangzhou)" />
+            </a>
+            <span class="logo-sep" aria-hidden="true"></span>
+            <a href="https://www.onerobot.com/" target="_blank" rel="noopener noreferrer" title="OneRobotics">
+              <img class="logo-onerobotics" src="assets/logos/onerobotics.svg" alt="OneRobotics" />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           Hero Overview Video (Driven by window.LIVERUA_HERO_VIDEO)
+           ================================================================== -->
+      <figure class="overview-video" id="hero-overview-video"></figure>
+
+      <!-- ==================================================================
+           Introduction
+           ================================================================== -->
+      <section class="article-section" id="overview">
+        <p class="section-label">Introduction</p>
+        <h2>Continuous perception without changing how the robot plans</h2>
+        <p class="lead">
+          Robot-Use Agents (RUAs) use vision-language models to reason over scenes and emit executable motion commands, yet remain strictly turn-based once execution begins. While a trajectory runs, the robot is blind to physical disturbances and deaf to human speech until the motion ends.
+        </p>
+        <p>
+          <strong>LiveRUA</strong> introduces an asynchronous three-loop framework that turns any unmodified turn-based Robot-Use Agent into a continuously perceptive, full-duplex interactive, and safely interruptible agent. Making an RUA live does not require changing how it plans: we pair the frozen planner with a lightweight execution-grounded streaming monitor that separates continuous perception from intervention timing and separates fast braking from slow semantic replanning.
+        </p>
+
+        <figure class="figure-frame">
+          <div class="figure-clickable" role="button" tabindex="0" aria-label="Expand Figure 1">
+            <img src="assets/figures/fig0_liverua_architecture.png" alt="Overview of LiveRUA asynchronous three-loop architecture and multi-embodiment results" />
+            <span class="zoom-hint">Click to expand</span>
+          </div>
+          <figcaption>
+            <b>Figure 1.</b> Overview of LiveRUA: (a) evaluation across 40 LIBERO-Live tasks, 42 zero-shot dual-arm RoboDojo tasks, and a physical 6-DoF tabletop manipulator, (b) asynchronous three-loop runtime pairing a 0.99% LoRA streaming monitor (frozen vision backbone) with any unmodified turn-based RUA planner via a non-blocking control harness, (c) plug-and-play 27B scaling and zero-shot gains, and (d) 156.8 ms first-token preemption timeline.
+          </figcaption>
+        </figure>
+
+        <p>
+          To isolate the value of execution-grounded three-way delegation, we compare three execution paradigms wrapping the exact same frozen planner:
+        </p>
+
+        <div class="editorial-list">
+          <div>
+            <span class="list-tag">01</span>
+            <h3>Turn-Based &amp; Decoupled Visual Change Detection</h3>
+            <p>
+              Turn-based execution runs stale motion plans to failure when target objects shift mid-reach (25.0% on 9B, 40.0% on 27B; 0.0% interruption recall) and ignores live human speech. Even pairing ASR intent routing with frame-difference visual change detection (<code>Decoupled VCD</code>) scores <strong>0.0% recall</strong> on visual shifts because active robot ego-motion overwhelms pixel-difference thresholds.
+            </p>
+          </div>
+          <div>
+            <span class="list-tag">02</span>
+            <h3>Binary-Stop+Fwd (Same LoRA + Transcript Forwarding)</h3>
+            <p>
+              Even when powered by the exact same trained LoRA detector (87.5–92.5% target-shift recall) and forwarding raw human transcripts to the planner for information parity, stripping three-way delegation and structured semantic guidance drops 27B 3D goal switching by <strong>17.5 percentage points</strong> (55.0% → 37.5%), lowers 27B target-shift success (62.5% → 45.0%), and falsely halts on <strong>8.9–9.0%</strong> of casual-chat monitoring ticks (per-tick FPR) with zero replies.
+            </p>
+          </div>
+          <div>
+            <span class="list-tag">03</span>
+            <h3>LiveRUA (Three-Way Decision &amp; Structured Guidance)</h3>
+            <p>
+              Natively chooses silence (0 / 5,153 = <strong>0.00%</strong> false preemption rate across all 40 LIBERO-Live tasks on both 9B and 27B planners), concurrent full-duplex speech without pausing motion (100% chat reply rate; bilingual EN+ZH shadow check and 286–288 ms mid-motion Chinese replies on hardware), or first-token braking with structured replanning guidance—reaching <strong>62.5%</strong> on 27B target shifts (<em>p</em> = 0.035 vs. Turn-Based) and <strong>55.0%</strong> on 3D goal switching, cleanly bounded by a semantic oracle (<code>Oracle+Sem</code>) at 62.5%.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           Method
+           ================================================================== -->
+      <section class="article-section" id="method">
+        <p class="section-label">Method</p>
+        <h2>Three-loop live execution and multi-rate monitoring</h2>
+        <p class="lead">
+          LiveRUA resolves the structural conflict between continuous video perception and multi-turn code synthesis—opposite memory horizons, conflicting output objectives, and decoding blindness—while keeping the turn-based RUA planner completely frozen.
+        </p>
+
+        <figure class="figure-frame">
+          <div class="figure-clickable" role="button" tabindex="0" aria-label="Expand Figure 2">
+            <img src="assets/figures/fig1_method_roadmap.png" alt="Turn-based execution versus LiveRUA three-loop perception-and-control runtime" />
+            <span class="zoom-hint">Click to expand</span>
+          </div>
+          <figcaption>
+            <b>Figure 2.</b> Turn-based execution (top) vs. LiveRUA (middle). A 2–4 Hz 0.99% LoRA streaming monitor lets the frozen RUA planner keep running silently, converse mid-motion, or halt in 157 ms and replan with preserved execution variables (bottom).
+          </figcaption>
+        </figure>
+
+        <div class="editorial-list">
+          <div>
+            <span class="list-tag">01</span>
+            <h3>Asynchronous Three-Loop Runtime</h3>
+            <p>
+              Streaming live frames directly into a code-based planner bloats its accumulating KV cache, conflicts with multi-line code emission, and leaves the robot blind during 1–2 s decoding windows. LiveRUA runs three concurrent loops: <strong>Loop 1</strong> (20–50 Hz control &amp; soft braking), <strong>Loop 2</strong> (constant-latency 2–4 Hz streaming monitor over a bounded <code>W = 8</code> frame window), and <strong>Loop 3</strong> (sparse state-preserving replanning by the frozen RUA planner retaining all persistent runtime variables).
+            </p>
+          </div>
+          <div>
+            <span class="list-tag">02</span>
+            <h3>Execution-Grounded &amp; Multi-Rate Frozen-ViT LoRA</h3>
+            <p>
+              Built on <code>JoyAI-VL-Interaction</code> (8B), the monitor pairs the rolling 8-frame stream with a compact <code>[EXEC_STATE]</code> telemetry line (active primitive, completion %, TCP pose, gripper-holding flag) and live speech to emit <code>Silence</code>, <code>Speak</code>, or <code>Preempt + Guidance</code>. Freezing both the Vision Transformer (ViT) and multimodal projector while adapting only <strong>0.99%</strong> of LLM parameters via LoRA (87.3M / 8.85B, ~25 min on 1 GPU across 1,883 simulated LIBERO clips) preserves zero-shot visual transfer and cuts static false stops from <strong>21.4% to 0.0%</strong>. Randomly subsampling training clips across <strong>1, 2, and 4 Hz</strong> with elapsed-time telemetry eliminates 4 Hz false stops completely (0 / 396 = 0.00%) and triples 4 Hz shift recovery.
+            </p>
+          </div>
+          <div>
+            <span class="list-tag">03</span>
+            <h3>First-Token Soft-Settle Braking &amp; State-Preserving Rollback</h3>
+            <p>
+              <code>StreamingEarlyPreemptObserver</code> streams monitor tokens over Server-Sent Events (SSE) and initiates a gripper-locked, velocity-damped pose hold on the earliest non-negated preemption trigger (<strong>156.8 ms</strong> model trigger latency, 132 ms TTFT, on the physical 6-DoF arm; <strong>85.7%</strong> vs. 0.0% post-brake stability in simulation) while spoken confirmation and structured guidance finish decoding in parallel. Stale statements unwind cleanly while preserving persistent runtime variables for the frozen RUA planner.
+            </p>
+          </div>
+        </div>
+
+        <div class="flow-strip" aria-label="Runtime flow summary">
+          <div>
+            <strong>1. Continuous Watch (2–4 Hz)</strong>
+            <span>8-frame window + <code>[EXEC_STATE]</code> + live speech (85–100 ms)</span>
+          </div>
+          <span class="flow-arrow">→</span>
+          <div>
+            <strong>2. First-Token Soft Hold (156.8 ms)</strong>
+            <span>Gripper-locked damped hold initiated in parallel with speech</span>
+          </div>
+          <span class="flow-arrow">→</span>
+          <div>
+            <strong>3. State-Preserving Replan</strong>
+            <span>Unwinds stale calls, keeps variables, invokes frozen RUA planner</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           Evaluation
+           ================================================================== -->
+      <section class="article-section" id="results">
+        <p class="section-label">Evaluation</p>
+        <h2>Results across simulation, ablations, dual-arm transfer, and real hardware</h2>
+        <p class="lead">
+          Across LIBERO-Live (9B and 27B), all 42 dual-arm RoboDojo tasks, and physical 6-DoF tabletop manipulation, we evaluate the <strong>exact same LIBERO-trained 0.99% LoRA streaming monitor</strong> with zero planner retraining and zero target-domain training frames.
+        </p>
+
+        <div class="metric-band" aria-label="Headline Metrics">
+          <div class="metric-item">
+            <span>LIBERO-Live (40 Tasks)</span>
+            <strong>0.00<small>%</small></strong>
+            <p>False Preemption Rate across both 9B &amp; 27B (0 / 5,153 steps)</p>
+          </div>
+          <div class="metric-item">
+            <span>Real-Arm Trigger</span>
+            <strong>156.8<small> ms</small></strong>
+            <p>6-DoF first-token trigger (132 ms TTFT) · 0 / 211 (0.00%) clean FPR</p>
+          </div>
+          <div class="metric-item">
+            <span>Zero-Shot RoboDojo</span>
+            <strong>42<small> / 42</small></strong>
+            <p>Dual-arm tasks at 0.70% closed-loop FPR &amp; 12/12 (100%) 12 cm shift recall</p>
+          </div>
+          <div class="metric-item">
+            <span>Frozen Vision LoRA</span>
+            <strong>0.99<small>%</small></strong>
+            <p>Trainable parameters (87.3M / 8.85B); 55.0% 27B 3D goal switch</p>
+          </div>
+        </div>
+
+        <div class="exp-tabs" role="tablist" aria-label="Benchmark Suites">
+          <button type="button" class="exp-tab-btn active" data-tab="exp-libero" role="tab" aria-selected="true">
+            LIBERO-Live (40 Tasks)
+          </button>
+          <button type="button" class="exp-tab-btn" data-tab="exp-scaling" role="tab" aria-selected="false">
+            27B Scaling &amp; Ablations
+          </button>
+          <button type="button" class="exp-tab-btn" data-tab="exp-robodojo" role="tab" aria-selected="false">
+            Zero-Shot RoboDojo (42)
+          </button>
+          <button type="button" class="exp-tab-btn" data-tab="exp-real-robot" role="tab" aria-selected="false">
+            Real 6-DoF Arm
+          </button>
+        </div>
+
+        <!-- TAB 1: LIBERO-Live -->
+        <div id="exp-libero" class="exp-panel active" role="tabpanel">
+          <p>
+            Evaluated across all 40 tasks spanning all four LIBERO suites (<code>Spatial</code>, <code>Object</code>, <code>Goal</code>, and <code>Long-10</code>; 32 training tasks and 8 strictly held-out tasks) wrapping unmodified <code>Fast-RUA-9B-SFT</code> at 2 Hz. On unperturbed static rollouts, LiveRUA maintains 77.5% task success versus 80.0% Turn-Based with 0 / 425 (0.00%) false stops (96.8 ms per tick).
+          </p>
+
+          <p class="table-caption">
+            <b>Table 1.</b> Closed-loop LIBERO-Live results across all 40 tasks using frozen <code>Fast-RUA-9B-SFT</code> (2 Hz). Overall FPR sums clean monitoring ticks across the four interactive scenarios (LiveRUA totals 0 / 2,855 across all 6 scenarios / 240 episodes, including static and 463 slow-drift ticks). *Single incidental proximity match on one long-horizon task.
+          </p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Method (Fast-RUA-9B-SFT)</th>
+                  <th>Target Shift<br/>SR (Recall)</th>
+                  <th>Verbal Stop<br/>Recall (FPR)</th>
+                  <th>Casual Chat<br/>Reply (FPR)</th>
+                  <th>3D Goal Switch<br/>SR (Recall)</th>
+                  <th>Overall FPR<br/>(False / Steps)</th>
+                  <th>Latency<br/>(ms)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Turn-Based (No Monitor)</td>
+                  <td>25.0% (0.0%)</td>
+                  <td>0.0% (0.0%)</td>
+                  <td>0.00 (0.0%)</td>
+                  <td>2.5%* (0.0%)</td>
+                  <td>0.0% (no monitor)</td>
+                  <td>0.0</td>
+                </tr>
+                <tr>
+                  <td>Zero-Shot JoyAI</td>
+                  <td>22.5% (0.0%)</td>
+                  <td>0.0% (0.0%)</td>
+                  <td>1.00 (0.0%)</td>
+                  <td>0.0% (15.0%)</td>
+                  <td>0.0% (0 / 1,931)</td>
+                  <td>90.9</td>
+                </tr>
+                <tr>
+                  <td>Decoupled VCD (ASR + Diff)</td>
+                  <td>27.5% (0.0%)</td>
+                  <td>97.5% (0.0%)</td>
+                  <td>0.98 (0.0%)</td>
+                  <td>15.0% (97.5%)</td>
+                  <td>0.0% (0 / 1,961)</td>
+                  <td>0.8</td>
+                </tr>
+                <tr>
+                  <td>Binary-Stop+Fwd (Same LoRA)</td>
+                  <td>30.0% (87.5%)</td>
+                  <td>87.5% (0.0%)</td>
+                  <td>0.00 (8.9%)</td>
+                  <td>5.0% (100.0%)</td>
+                  <td>2.0% (39 / 1,983)</td>
+                  <td>113.7</td>
+                </tr>
+                <tr class="row-ours">
+                  <td>LiveRUA (Ours)</td>
+                  <td>45.0% (87.5%)</td>
+                  <td>100.0% (0.0%)</td>
+                  <td>1.00 (0.0%)</td>
+                  <td>17.5% (97.5%)</td>
+                  <td>0.0% (0 / 1,967)</td>
+                  <td>118.6</td>
+                </tr>
+                <tr class="row-oracle">
+                  <td>Oracle+Sem (Upper Bound)</td>
+                  <td>45.0% (100.0%)</td>
+                  <td>100.0% (0.0%)</td>
+                  <td>1.00 (0.0%)</td>
+                  <td>22.5% (100.0%)</td>
+                  <td>0.0% (ground truth)</td>
+                  <td>0.0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="suite-strip" aria-label="Per-suite breakdown">
+            <div class="suite-cell">
+              <span>LIBERO-Spatial</span>
+              <strong>40.0%</strong>
+              <small>Target-shift · 100% stop recall · 0.0% chat FPR</small>
+            </div>
+            <div class="suite-cell">
+              <span>LIBERO-Object</span>
+              <strong>50.0%</strong>
+              <small>Target-shift · 100% stop recall · 0.0% chat FPR</small>
+            </div>
+            <div class="suite-cell">
+              <span>LIBERO-Goal</span>
+              <strong>60.0%</strong>
+              <small>Target-shift · 100% stop recall · 0.0% chat FPR</small>
+            </div>
+            <div class="suite-cell">
+              <span>LIBERO-Long-10</span>
+              <strong>30.0%</strong>
+              <small>Target-shift · 100% stop recall · 0.0% chat FPR</small>
+            </div>
+          </div>
+
+          <div class="notes-grid">
+            <div class="note-box">
+              <b>Why Decoupled VCD &amp; Binary-Stop+Fwd Fall Short.</b> Active arm ego-motion overwhelms frame-difference thresholds, leaving Decoupled VCD at 0.0% visual-shift recall. Forwarding raw transcripts helps Binary-Stop+Fwd only modestly on 9B goal switching (5.0% vs. 17.5% LiveRUA) while falsely stopping 8.9% of casual-chat ticks with zero replies.
+            </div>
+            <div class="note-box">
+              <b>Monotonic Semantic Oracle Bound.</b> Under fair semantic prompting (<code>Oracle+Sem</code>), LiveRUA matches the upper bound on 9B target shifts (45.0%) and stays cleanly bounded on 3D goal switching (17.5% vs. 22.5%, 0.0% FPR across all 2,855 total 9B monitor calls).
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: 9B -> 27B Scaling & Ablations -->
+        <div id="exp-scaling" class="exp-panel" role="tabpanel">
+          <p>
+            Swapping the frozen planner from <code>Fast-RUA-9B-SFT</code> to unmodified <code>Fast-RUA-27B-RL</code> (FP8, 16K context) with the exact same frozen streaming monitor lifts static success from 77.5% to 90.0%, target-shift success from 45.0% to 62.5% (+22.5 points over Turn-Based 27B, <em>p</em> = 0.035), and 3D goal switching 3.1× from 17.5% to 55.0% (<em>p</em> = 0.0003) at 0.0% FPR (0 / 2,298 steps).
+          </p>
+
+          <figure class="figure-frame">
+            <div class="figure-clickable" role="button" tabindex="0" aria-label="Expand Figure 3">
+              <img src="assets/figures/fig2_scaling_and_freq.png" alt="Full 40-task plug-and-play planner scaling from 9B to 27B and polling-frequency ablation" />
+              <span class="zoom-hint">Click to expand</span>
+            </div>
+            <figcaption>
+              <b>Figure 3.</b> (a) Zero-retrain 40-task scaling from <code>Fast-RUA-9B-SFT</code> to <code>Fast-RUA-27B-RL</code> vs. <code>Binary-Stop+Fwd</code> and <code>Oracle+Sem</code>. (b) Fixed-rate polling peaks at 2 Hz (75% SR, 0.0% FPR), while multi-rate (1/2/4 Hz) training eliminates 4 Hz false stops (0.00% FPR) and triples 4 Hz shift SR.
+            </figcaption>
+          </figure>
+
+          <p class="table-caption">
+            <b>Table 2a.</b> Full 40-task plug-and-play scaling on frozen <code>Fast-RUA-27B-RL</code> (zero monitor retraining, 2 Hz). *Single incidental proximity match on one long-horizon task. <sup>†</sup>Planner-agnostic ASR+VCD static/stop/chat metrics from 9B; Shift and Goal Switch ran closed-loop on 27B (0 / 992 false). All FPR columns report per-tick rates over clean monitoring steps (distinct from episode-level rates): <code>0 / 2,392</code> aligns 9B to the 5 scenarios shared with 27B; adding the 6th slow-drift diagnostic scenario (463 ticks) yields <code>0 / 2,855</code> on 9B and <code>0 / 5,153</code> combined across both planners.
+          </p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Method (All 40 Tasks)</th>
+                  <th>Static<br/>SR</th>
+                  <th>Target Shift<br/>SR (Rec)</th>
+                  <th>Verbal Stop<br/>Recall</th>
+                  <th>Casual Chat<br/>Reply / FPR</th>
+                  <th>3D Goal Switch<br/>SR (Rec)</th>
+                  <th>Overall FPR<br/>(False / Steps)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Turn-Based (27B)</td>
+                  <td>87.5%</td>
+                  <td>40.0% (0.0%)</td>
+                  <td>0.0%</td>
+                  <td>0.00 / 0.0%</td>
+                  <td>2.5%* (0.0%)</td>
+                  <td>0.0% (no monitor)</td>
+                </tr>
+                <tr>
+                  <td>Decoupled VCD (27B)</td>
+                  <td>87.5%<sup>†</sup></td>
+                  <td>32.5% (0.0%)</td>
+                  <td>97.5%<sup>†</sup></td>
+                  <td>0.98<sup>†</sup> / 0.0%<sup>†</sup></td>
+                  <td>32.5% (100.0%)</td>
+                  <td>0.0% (0 / 992)</td>
+                </tr>
+                <tr>
+                  <td>Binary-Stop (27B)</td>
+                  <td>87.5%</td>
+                  <td>45.0% (92.5%)</td>
+                  <td>85.0%</td>
+                  <td>0.00 / 7.7%</td>
+                  <td>2.5%* (85.0%)</td>
+                  <td>1.5% (34 / 2,225)</td>
+                </tr>
+                <tr>
+                  <td>Binary-Stop+Fwd (27B)</td>
+                  <td>87.5%</td>
+                  <td>45.0% (92.5%)</td>
+                  <td>85.0%</td>
+                  <td>0.00 / 9.0%</td>
+                  <td>37.5% (100.0%)</td>
+                  <td>1.7% (40 / 2,302)</td>
+                </tr>
+                <tr>
+                  <td>LiveRUA (9B)</td>
+                  <td>77.5%</td>
+                  <td>45.0% (87.5%)</td>
+                  <td>100.0%</td>
+                  <td>1.00 / 0.0%</td>
+                  <td>17.5% (97.5%)</td>
+                  <td>0.0% (0 / 2,392)</td>
+                </tr>
+                <tr class="row-ours">
+                  <td>LiveRUA (27B, Zero Retrain)</td>
+                  <td>90.0%</td>
+                  <td>62.5% (92.5%)</td>
+                  <td>100.0%</td>
+                  <td>1.00 / 0.0%</td>
+                  <td>55.0% (100.0%)</td>
+                  <td>0.0% (0 / 2,298)</td>
+                </tr>
+                <tr class="row-oracle">
+                  <td>Oracle+Sem (27B, Upper)</td>
+                  <td>87.5%</td>
+                  <td>57.5% (100.0%)</td>
+                  <td>100.0%</td>
+                  <td>1.00 / 0.0%</td>
+                  <td>62.5% (100.0%)</td>
+                  <td>0.0% (0 / 993)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="table-caption">
+            <b>Table 2b.</b> Core ablation study on the 8 strictly held-out LIBERO-Live tasks (<code>Fast-RUA-9B-SFT</code>) and zero-shot 42-task RoboDojo offline replay.
+          </p>
+          <div class="table-wrap">
+            <table class="data-table wrap-text">
+              <thead>
+                <tr>
+                  <th>Dimension</th>
+                  <th>Variant</th>
+                  <th>Static SR / FPR</th>
+                  <th>Shift SR</th>
+                  <th>Shift Rec</th>
+                  <th>Key Effect</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Window size (2 Hz)</td>
+                  <td><code>W = 1</code> / <code>W = 4</code> → <b><code>W = 8</code></b></td>
+                  <td>50.0% / 0.0% → <b>62.5% / 0.0%</b></td>
+                  <td>25.0% → <b>37.5%</b></td>
+                  <td>62.5% → <b>87.5%</b></td>
+                  <td><code>W = 1</code> adds 1.90% shift &amp; 2.15% stop FPR</td>
+                </tr>
+                <tr>
+                  <td>Telemetry</td>
+                  <td>w/o <code>[EXEC_STATE]</code></td>
+                  <td>50.0% / 0.0%</td>
+                  <td>37.5%</td>
+                  <td>37.5%</td>
+                  <td><b>Shift recall drops −50.0 pts</b> (87.5% → 37.5%)</td>
+                </tr>
+                <tr>
+                  <td>Braking</td>
+                  <td>Hard-Stop (0-step) → <b>Soft-Settle (5-step)</b></td>
+                  <td>62.5% / 0.0%</td>
+                  <td>25.0% → <b>37.5%</b></td>
+                  <td>87.5%</td>
+                  <td>Post-brake stability 0.0% → <b>85.7%</b> (1.99 mm drift)</td>
+                </tr>
+                <tr>
+                  <td>Vision tower</td>
+                  <td>Unfrozen ViT → <b>Frozen ViT</b></td>
+                  <td>50.0% → <b>62.5%</b></td>
+                  <td>25.0% → <b>37.5%</b></td>
+                  <td>87.5%</td>
+                  <td>Unfreezing inflates RoboDojo FPR <b>5.4×</b> (0.73% → 3.95%)</td>
+                </tr>
+                <tr class="row-ours">
+                  <td>Polling rate (@ 4 Hz)</td>
+                  <td>Fixed 2 Hz @ 4 Hz → <b>Multi-Rate (1/2/4 Hz)</b></td>
+                  <td>50.0% / 3.29% → <b>62.5% / 0.00%</b></td>
+                  <td>12.5% → <b>37.5%</b></td>
+                  <td>25.0% → <b>75.0%</b></td>
+                  <td><b>0.00% (0/396) 4 Hz FPR</b> &amp; <b>3.0×</b> 4 Hz shift SR</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="notes-grid">
+            <div class="note-box">
+              <b>27B Held-Out Unseen 8 Tasks × 3 Seeds (<em>N</em> = 24 / method).</b> LiveRUA reaches <strong>66.7% ± 15.6%</strong> on 3D goal switching (100% recall, 0 / 591 = 0.00% FPR), outperforming <code>Binary-Stop+Fwd</code> (50.0% ± 10.2%) by +16.7 pts and Turn-Based (12.5% ± 0.0%), while staying cleanly bounded by <code>Oracle+Sem</code> (69.6% ± 5.3%).
+            </div>
+            <div class="note-box">
+              <b>Honest Boundary Conditions.</b> Slow continuous object drift (0.045–0.08 m/s) remains challenging for discrete 384×384 frame polling (12.5% and 0.0% recall under arm ego-motion), and combining multi-rate training with aggressive 2× drift oversampling raised RoboDojo offline static FPR from 0.73% to 3.10%, favoring pure multi-rate augmentation.
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: RoboDojo -->
+        <div id="exp-robodojo" class="exp-panel" role="tabpanel">
+          <p>
+            With zero RoboDojo training frames, the exact same single-arm LIBERO-trained monitor transfers zero-shot across all 42 / 42 ray-traced dual-arm ARX X5 tasks in Offline Stream Replay (378 streams), Closed-Loop NVIDIA Isaac Sim 5.1 (168 episodes at 2 Hz), and a non-verbal 12 cm physical object-shift benchmark (<em>N</em> = 12 randomized dual-arm layouts).
+          </p>
+
+          <figure class="figure-frame">
+            <div class="figure-clickable" role="button" tabindex="0" aria-label="Expand Figure 4">
+              <img src="assets/figures/fig3_robodojo_zeroshot.png" alt="Unified zero-shot transfer across all 42 dual-arm RoboDojo tasks and 12 cm physical shift" />
+              <span class="zoom-hint">Click to expand</span>
+            </div>
+            <figcaption>
+              <b>Figure 4.</b> Zero-shot transfer across all 42 dual-arm RoboDojo tasks: (a) 100.0% recall on 12 cm physical shifts (12/12) and offline replay (42/42), plus 95.2% overall / 100.0% reached closed-loop (40/40); (b) matching the 2 Hz training rate cuts closed-loop false stops 16.1× (11.3% → 0.70%).
+            </figcaption>
+          </figure>
+
+          <p class="table-caption">
+            <b>Table 3a.</b> Offline Stream Replay across all 42 / 42 dual-arm RoboDojo tasks (378 streams, zero RoboDojo training frames, synthetic nominal <code>[EXEC_STATE]</code> telemetry; median <code>p50</code> per-call latency).
+          </p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Method (All 42 Offline Tasks)</th>
+                  <th>Static<br/>FPR</th>
+                  <th>Unprompted<br/>Chatter</th>
+                  <th>Stop<br/>Recall</th>
+                  <th>Stop<br/>FPR</th>
+                  <th>Chat Reply<br/>Rate</th>
+                  <th>Chat<br/>FPR</th>
+                  <th>Median<br/>Latency</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Naive JoyAI-8B</td>
+                  <td>0.00% (0/420)</td>
+                  <td>1.48 / ep</td>
+                  <td>61.9% (26/42)</td>
+                  <td>0.00% (0/290)</td>
+                  <td>85.7% (36/42)</td>
+                  <td>0.00% (0/420)</td>
+                  <td>81.4 ms</td>
+                </tr>
+                <tr>
+                  <td>Zero-Shot Exec-Aware JoyAI-8B</td>
+                  <td>0.00% (0/420)</td>
+                  <td>0.07 / ep</td>
+                  <td>59.5% (25/42)</td>
+                  <td>0.00% (0/320)</td>
+                  <td>100.0% (42/42)</td>
+                  <td>0.00% (0/420)</td>
+                  <td>76.4 ms</td>
+                </tr>
+                <tr class="row-ours">
+                  <td>LiveRUA (Ours)</td>
+                  <td>0.73% (3/409)</td>
+                  <td>0.00 (silent)</td>
+                  <td>100.0% (42/42)</td>
+                  <td>0.00% (0/210)</td>
+                  <td>100.0% (42/42)</td>
+                  <td>0.24% (1/419)</td>
+                  <td>76.1 ms</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="table-caption">
+            <b>Table 3b.</b> Closed-loop ray-traced dual-arm NVIDIA Isaac Sim 5.1 across all 42 / 42 RoboDojo tasks (168 episodes at 2 Hz, 3,427 live ticks, <code>RT_TRIGGER_STEP=12</code>). Two of 42 episodes ended before the step-12 speech injection; all 40 reached episodes achieved 100.0% recall (0.0-sim-step latency) and chat reply.
+          </p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Method (Closed-Loop Isaac Sim)</th>
+                  <th>Static<br/>SR</th>
+                  <th>Static<br/>FPR</th>
+                  <th>Stop Recall<br/>(Reached)</th>
+                  <th>Stop<br/>FPR</th>
+                  <th>Chat Reply<br/>(Reached)</th>
+                  <th>Chat<br/>FPR</th>
+                  <th>Overall<br/>FPR</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Turn-Based (Fast-RUA-9B)</td>
+                  <td>9.5% (4/42)</td>
+                  <td>0.00% (none)</td>
+                  <td>0.0% (0/42)</td>
+                  <td>0.00% (none)</td>
+                  <td>0.0% (0/42)</td>
+                  <td>0.00% (none)</td>
+                  <td>0.00% (none)</td>
+                </tr>
+                <tr class="row-ours">
+                  <td>LiveRUA (Ours, 2 Hz)</td>
+                  <td>11.9% (5/42)</td>
+                  <td>1.72% (19/1,107)</td>
+                  <td>95.2% (40/40)</td>
+                  <td>0.00% (0/1,084)</td>
+                  <td>95.2% (40/40)</td>
+                  <td>0.40% (5/1,236)</td>
+                  <td>0.70% (24/3,427)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="table-caption">
+            <b>Table 3c.</b> Zero-shot 12 cm physical object shift in RoboDojo Isaac Sim (dual-arm pickup, <em>N</em> = 12 randomized layouts, zero speech). LiveRUA detects all 12/12 shifts at 0.00% FPR (153.5 ms) while cutting episode steps by 14% and planner turns by 12%.
+          </p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Method (12 cm Shift, <em>N</em> = 12)</th>
+                  <th>Shift Recall</th>
+                  <th>Clean FPR</th>
+                  <th>Task Success</th>
+                  <th>Mean Steps</th>
+                  <th>Planner Turns</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Turn-Based</td>
+                  <td>0.0%</td>
+                  <td>0.00%</td>
+                  <td>75.0%</td>
+                  <td>87.9</td>
+                  <td>13.8</td>
+                </tr>
+                <tr>
+                  <td>Zero-Shot JoyAI</td>
+                  <td>0.0%</td>
+                  <td>0.00%</td>
+                  <td>58.3%</td>
+                  <td>120.3</td>
+                  <td>16.2</td>
+                </tr>
+                <tr>
+                  <td>Decoupled VCD</td>
+                  <td>0.0%</td>
+                  <td>0.00%</td>
+                  <td>58.3%</td>
+                  <td>90.9</td>
+                  <td>14.5</td>
+                </tr>
+                <tr class="row-ours">
+                  <td>LiveRUA (Ours)</td>
+                  <td>100.0% (12/12)</td>
+                  <td>0.00%</td>
+                  <td>75.0%</td>
+                  <td>75.9</td>
+                  <td>12.2</td>
+                </tr>
+                <tr class="row-oracle">
+                  <td>Oracle (State)</td>
+                  <td>100.0%</td>
+                  <td>0.00%</td>
+                  <td>66.7%</td>
+                  <td>52.8</td>
+                  <td>16.1</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 4: Real Hardware -->
+        <div id="exp-real-robot" class="exp-panel" role="tabpanel">
+          <p>
+            Deployed directly onto a physical <strong>6-DoF tabletop manipulator</strong> with <strong>zero real-robot training frames</strong> and unmodified <code>Fast-RUA-27B-RL</code>, running our LIBERO-trained <code>JoyAI-VL-Interaction (8B)</code> 0.99% LoRA streaming monitor at 2 Hz behind a 30 Hz joint-limit safety guardrail.
+          </p>
+
+          <figure class="figure-frame">
+            <div class="figure-clickable" role="button" tabindex="0" aria-label="Expand Figure 5">
+              <img src="assets/figures/fig5_real_robot_demo.png" alt="Zero-shot real-robot deployment on a physical 6-DoF tabletop manipulator" />
+              <span class="zoom-hint">Click to expand</span>
+            </div>
+            <figcaption>
+              <b>Figure 5.</b> Zero-shot real-robot deployment on a physical 6-DoF tabletop manipulator (zero real training frames, 0.00% FPR): 156.8 ms first-token mid-carry stop &amp; safe chess rollback (a–b), 229 ms coffee mid-pour redirect with 0 spilled beans (c), and mid-run block sorting rule switch with basket recovery (d).
+            </figcaption>
+          </figure>
+
+          <p class="table-caption">
+            <b>Table 4.</b> Verified physical 6-DoF tabletop manipulator trials (zero real-robot training data, 0.00% clean FPR across every trial). Clean ticks total <code>0 / 211</code> (<code>0/10</code> bilingual shadow + <code>0/158</code> closed-loop Trials 1–4 + <code>0/43</code> scripted first-token rook stop trial, distinct from the live voiced black-cannon demo in Demonstrations 01).
+          </p>
+          <div class="table-wrap">
+            <table class="data-table wrap-text">
+              <thead>
+                <tr>
+                  <th>Hardware Trial</th>
+                  <th>Scenario Tested</th>
+                  <th>Camera-Verified Physical Outcome</th>
+                  <th>Clean FPR<br/>(Ticks)</th>
+                  <th>Monitor &amp; Action Timing</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>6-DoF · Shadow (Dry)</td>
+                  <td>Bilingual chat + redirect</td>
+                  <td>Live dual-GPU pipeline verified (2/2 replies, preemption forwarded to planner)</td>
+                  <td>0.00% (0/10)</td>
+                  <td>50.0 ms monitor</td>
+                </tr>
+                <tr>
+                  <td>6-DoF · Trial 1 (Static)</td>
+                  <td>Normal pick-and-place</td>
+                  <td>Chess piece placed cleanly (gripper width 37.8 mm)</td>
+                  <td>0.00% (0/40)</td>
+                  <td>142.1 ms monitor</td>
+                </tr>
+                <tr>
+                  <td>6-DoF · Trial 2 (Chat)</td>
+                  <td>Mid-motion Chinese remark</td>
+                  <td>Placed cleanly while replying mid-motion (zero pause)</td>
+                  <td>0.00% (0/38)</td>
+                  <td>144.2 ms monitor · 288 ms reply</td>
+                </tr>
+                <tr>
+                  <td>6-DoF · Trial 3 (Switch)</td>
+                  <td>Verbal redirect piece A → B</td>
+                  <td>Redirected cleanly to piece B; piece A untouched</td>
+                  <td>0.00% (0/36)</td>
+                  <td>144.4 ms monitor · 1.16 s replan</td>
+                </tr>
+                <tr>
+                  <td>6-DoF · Trial 4 (Preempt)</td>
+                  <td>Mid-air stop + mid-carry chat</td>
+                  <td>Aborted piece A mid-air, answered chat mid-carry, placed B</td>
+                  <td>0.00% (0/44)</td>
+                  <td>144.1 ms monitor · 286 ms reply · 1.15 s replan</td>
+                </tr>
+                <tr class="row-ours">
+                  <td>6-DoF · First-Token Stop</td>
+                  <td>Scripted mid-carry stop (38.3 mm)</td>
+                  <td>Initiated gripper-locked soft hold without dropping piece, returned it safely, executed new move</td>
+                  <td>0.00% (0/43)</td>
+                  <td>156.8 ms trigger (132 ms TTFT) · 1.69 s replan</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           Demonstrations — Clean 3-Card Real-World Editorial Gallery
+           ================================================================== -->
+      <section class="article-section" id="demos">
+        <p class="section-label">Demonstrations</p>
+        <h2>Real-world demonstrations</h2>
+        <p>
+          Three continuous closed-loop real-world scenarios on a physical 6-DoF manipulator — all played at <strong>1× real-time</strong> with zero real-robot training frames and zero planner retraining — spanning live voiced chess rollback, dual-intervention coffee scooping, and mid-execution block sorting rule switching.
+        </p>
+
+        <div class="video-gallery" id="video-gallery" aria-label="Real-world demonstration videos"></div>
+      </section>
+
+      <!-- ==================================================================
+           Citation
+           ================================================================== -->
+      <section class="article-section" id="citation">
+        <p class="section-label">Reference</p>
+        <h2>Citation</h2>
+        <div class="citation-box">
+          <pre><code id="bibtex-code">@misc{zhu2026liverua,
+  title  = {LiveRUA: Towards Real-Time, Physically Interactive Robot-Use Agents},
+  author = {Zhu, Yixiang and Xu, Chenxi and Xu, Jiangtao and Hu, Yusong and Chen, Xinyu},
+  year   = {2026},
+  url    = {https://github.com/boss-server-ops/LiveRUA}
+}</code></pre>
+          <button id="copy-bibtex-btn" type="button">Copy BibTeX</button>
+        </div>
+      </section>
+
+      <!-- Minimal Institutional Footer -->
+      <footer class="site-footer">
+        <div class="footer-logos">
+          <a href="https://www.hkust-gz.edu.cn/" target="_blank" rel="noopener noreferrer" title="HKUST(GZ)">
+            <img class="logo-hkust" src="assets/logos/hkust_gz.png" alt="HKUST(GZ)" />
+          </a>
+          <span class="logo-sep" aria-hidden="true"></span>
+          <a href="https://www.onerobot.com/" target="_blank" rel="noopener noreferrer" title="OneRobotics">
+            <img class="logo-onerobotics" src="assets/logos/onerobotics.svg" alt="OneRobotics" />
+          </a>
+        </div>
+        <div class="footer-meta">
+          LiveRUA · Apache 2.0 ·
+          <a href="https://github.com/boss-server-ops/LiveRUA" target="_blank" rel="noopener noreferrer">GitHub</a> ·
+          <a href="#top">Back to top ↑</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Full-Screen Figure Lightbox -->
+  <div class="lightbox" id="figure-lightbox" role="dialog" aria-modal="true" aria-label="Expanded Figure">
+    <div class="lightbox-content">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close expanded figure">&times;</button>
+      <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+      <p class="lightbox-caption" id="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <script src="assets/demos.js"></script>
+  <script src="assets/script.js"></script>
+</body>
+</html>
