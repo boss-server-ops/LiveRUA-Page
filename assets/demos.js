@@ -1,7 +1,7 @@
 /**
  * LiveRUA Video Showcase Configuration
  * ------------------------------------
- * Hero Overview Reel combines all 3 real-robot demonstrations (Chess -> Coffee -> Block Sorting)
+ * Hero Overview Reel combines all 3 real-robot demonstrations (Coffee -> Chess -> Block Sorting)
  * at 1x real-time; the 3-card Editorial Gallery provides direct access to each individual scenario.
  */
 
@@ -11,25 +11,13 @@ window.LIVERUA_HERO_VIDEO = {
   posterSrc: "assets/videos/overview_reel_poster.jpg",
   label: "Overview Demonstration · 1× Real-Time",
   caption:
-    "Three continuous real-robot demonstrations on a physical 6-degree-of-freedom (6-DoF) tabletop manipulator — (1) live voiced chess preemption, safe rollback, and capture (with original audio & English subtitles), (2) coffee bean dual-intervention amount control and anti-spill plate switch (229 ms holds, 0 spilled beans), and (3) mid-execution block sorting rule switch (shape to color) with basket recovery — all at 1× real-time with zero real-robot training frames."
+    "Three continuous real-robot demonstrations on a physical 6-degree-of-freedom (6-DoF) tabletop manipulator — (1) coffee bean dual-intervention amount control and anti-spill plate switch (229 ms holds, 0 spilled beans), (2) live voiced chess preemption, safe rollback, and capture (with original audio & English subtitles), and (3) mid-execution block sorting rule switch (shape to color) with basket recovery — all at 1× real-time with zero real-robot training frames."
 };
 
 window.LIVERUA_DEMOS = [
   {
     id: "demo1",
     index: "01",
-    tag: "Real Robot · Live Voice",
-    title: "Live Voice Stop, Safe Rollback & Capture",
-    caption:
-      "Interrupts a tabletop chess move mid-carry by live voice, freezes without dropping the black cannon, safely places it back on its starting square, and executes a two-step rook capture (1× real-time, original audio + English subtitles).",
-    ready: true,
-    videoSrc: "assets/videos/demo2_xiangqi_rollback.mp4",
-    posterSrc: "assets/videos/demo2_poster.jpg",
-    dropInPath: "assets/videos/demo2_xiangqi_rollback.mp4"
-  },
-  {
-    id: "demo2",
-    index: "02",
     tag: "Real Robot · Dual Intervention",
     title: "Amount Control & Mid-Pour Plate Switch",
     caption:
@@ -38,6 +26,18 @@ window.LIVERUA_DEMOS = [
     videoSrc: "assets/videos/demo1_coffee_scoop.mp4",
     posterSrc: "assets/videos/demo1_coffee_poster.jpg",
     dropInPath: "assets/videos/demo1_coffee_scoop.mp4"
+  },
+  {
+    id: "demo2",
+    index: "02",
+    tag: "Real Robot · Live Voice",
+    title: "Live Voice Stop, Safe Rollback & Capture",
+    caption:
+      "Interrupts a tabletop chess move mid-carry by live voice, freezes without dropping the black cannon, safely places it back on its starting square, and executes a two-step rook capture (1× real-time, original audio + English subtitles).",
+    ready: true,
+    videoSrc: "assets/videos/demo2_xiangqi_rollback.mp4",
+    posterSrc: "assets/videos/demo2_poster.jpg",
+    dropInPath: "assets/videos/demo2_xiangqi_rollback.mp4"
   },
   {
     id: "demo3",

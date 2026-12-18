@@ -49,10 +49,10 @@ LiveRUA-Page/
     └── videos/
         ├── overview_real_robot_reel.mp4
         ├── overview_reel_poster.jpg
-        ├── demo2_xiangqi_rollback.mp4
-        ├── demo2_poster.jpg
         ├── demo1_coffee_scoop.mp4
         ├── demo1_coffee_poster.jpg
+        ├── demo2_xiangqi_rollback.mp4
+        ├── demo2_poster.jpg
         ├── demo3_sort_rule_switch.mp4
         └── demo3_poster.jpg
 ```
