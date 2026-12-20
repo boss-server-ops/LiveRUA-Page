@@ -2,6 +2,9 @@
 
 Standalone static academic project webpage for **LiveRUA**: *Towards Real-Time, Physically Interactive Robot-Use Agents*.
 
+- **Live Page**: https://boss-server-ops.github.io/LiveRUA-Page/
+- **Code Repository**: https://github.com/boss-server-ops/LiveRUA
+
 Zero build tools required — works directly on **GitHub Pages** or by opening `index.html` locally.
 
 ---
