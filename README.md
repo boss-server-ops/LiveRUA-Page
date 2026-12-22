@@ -2,8 +2,11 @@
 
 Standalone static academic project webpage for **LiveRUA**: *Towards Real-Time, Physically Interactive Robot-Use Agents*.
 
+- **Paper (arXiv)**: https://arxiv.org/abs/2612.34811
 - **Live Page**: https://boss-server-ops.github.io/LiveRUA-Page/
 - **Code Repository**: https://github.com/boss-server-ops/LiveRUA
+- **Pre-trained LoRA Weights**: https://huggingface.co/heart666888/LiveRUA-JoyAI-VL-8B-LoRA
+- **Full HD Demo Videos**: https://github.com/boss-server-ops/LiveRUA/releases/tag/v1.0-demos
 
 Zero build tools required — works directly on **GitHub Pages** or by opening `index.html` locally.
 
@@ -46,7 +49,7 @@ LiveRUA-Page/
     ├── figures/
     │   ├── fig0_liverua_architecture.png
     │   ├── fig1_method_roadmap.png
-    │   ├── fig2_scaling_and_freq.png
+    │   ├── fig2_results_overview.png
     │   ├── fig3_robodojo_zeroshot.png
     │   └── fig5_real_robot_demo.png
     └── videos/
